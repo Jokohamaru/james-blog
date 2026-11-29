@@ -14,8 +14,7 @@ export default defineConfig({
   integrations: [
     expressiveCode({
       themes: ['github-light', 'github-dark-default'],
-      themeCssSelector: (theme) =>
-        theme.name === 'github-dark-default' ? '[data-theme="dark"]' : ':root:not([data-theme="dark"])',
+      themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
       styleOverrides: {
         borderRadius: '0.5rem',
         codeFontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",

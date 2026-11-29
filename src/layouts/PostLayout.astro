@@ -189,7 +189,7 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
 
       <div
         id="mermaid-viewport"
-        class="relative flex flex-1 cursor-grab items-center justify-center overflow-hidden bg-white select-none active:cursor-grabbing dark:bg-zinc-100"
+        class="relative flex flex-1 cursor-grab items-center justify-center overflow-hidden bg-white text-zinc-900 select-none active:cursor-grabbing dark:bg-zinc-100"
       >
         <div id="mermaid-stage" class="origin-center transition-transform duration-75 ease-out"></div>
       </div>
@@ -291,7 +291,18 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
         const svg = wrapper.querySelector('svg');
         if (!svg) return;
         const clone = svg.cloneNode(true) as SVGSVGElement;
-        clone.id = `${svg.id || 'mermaid'}-modal`;
+        const oldId = svg.id;
+        const modalId = `${oldId || 'mermaid'}-modal`;
+        clone.id = modalId;
+        if (oldId) {
+          // Mermaid scopes embedded <style> rules to `#<svg.id>`; keep them matching after renaming.
+          const idPattern = new RegExp(`#${oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`, 'g');
+          clone.querySelectorAll('style').forEach((styleEl) => {
+            if (styleEl.textContent) {
+              styleEl.textContent = styleEl.textContent.replace(idPattern, `#${modalId}`);
+            }
+          });
+        }
 
         const vb = svg.viewBox?.baseVal;
         const rawW = vb && vb.width > 0 ? vb.width : svg.getBoundingClientRect().width || 900;
